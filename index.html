@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portal de organización y acceso rápido a apuntes, guías interactivas y exámenes del Grado en Ingeniería Informática de la Universidad de Alcalá (UAH)." />
+  <title>Apuntes Ingeniería Informática — UAH</title>
+
+  <!-- Aplicar el tema guardado antes del primer pintado (modo claro por defecto) -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("uah-apuntes-theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch (e) {
+        /* Ignorar si localStorage no está disponible */
+      }
+    })();
+  </script>
+
+  <!-- Tipografía moderna con fallback seguro al sistema si se abre sin conexión -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Cabecera principal -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                <path d="M9 7h6" />
+                <path d="M9 11h4" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <div class="brand-eyebrow">
+                <span class="uah-pill">UAH</span>
+                <span>Grado en Ingeniería Informática</span>
+              </div>
+              <h1>Apuntes Ingeniería Informática — UAH</h1>
+              <p class="subtitle">Centro de estudio, resúmenes de exámenes y guías interactivas organizadas por curso y asignatura.</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <div class="summary-chip" id="global-stats" aria-live="polite">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="global-stats-text">Cargando catálogo...</span>
+            </div>
+
+            <button
+              type="button"
+              id="theme-toggle"
+              class="theme-toggle"
+              aria-label="Cambiar entre modo claro y modo oscuro"
+              title="Cambiar tema"
+            >
+              <span class="theme-icon theme-icon-sun" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              </span>
+              <span class="theme-icon theme-icon-moon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+              </span>
+              <span class="theme-label" id="theme-label">Oscuro</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de búsqueda en tiempo real + navegación por cursos -->
+        <div class="controls-bar">
+          <div class="search-wrapper">
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <label class="sr-only" for="search-input">Buscar asignaturas, temas o exámenes</label>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Buscar asignatura, examen o guía interactiva..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd class="search-shortcut" id="search-shortcut" aria-hidden="true">/</kbd>
+            <button
+              type="button"
+              id="clear-search"
+              class="clear-search"
+              aria-label="Limpiar búsqueda"
+              title="Limpiar búsqueda"
+              hidden
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="course-tabs" id="course-tabs" aria-label="Filtrar por curso">
+            <!-- Se renderiza dinámicamente desde app.js -->
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="container main-content">
+      <div class="results-toolbar" id="results-toolbar">
+        <p class="results-status" id="results-status" aria-live="polite"></p>
+        <div class="legend" aria-label="Tipos de recurso">
+          <span class="legend-item">
+            <span class="legend-dot legend-dot-tema" aria-hidden="true"></span>
+            Tema / Apunte (.html)
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot legend-dot-guia" aria-hidden="true"></span>
+            Guía interactiva (carpeta)
+          </span>
+        </div>
+      </div>
+
+      <!-- Rejilla de tarjetas de asignaturas -->
+      <section id="subjects-grid" class="subjects-grid" aria-label="Listado de asignaturas"></section>
+
+      <!-- Estado vacío global (curso sin asignaturas o búsqueda sin resultados) -->
+      <section id="empty-state" class="empty-state" hidden>
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+            <path d="M9.5 13h5" />
+          </svg>
+        </div>
+        <h2 id="empty-state-title">No hay apuntes que mostrar</h2>
+        <p id="empty-state-message"></p>
+        <button type="button" id="empty-state-reset" class="btn-secondary" hidden>
+          Restablecer filtros
+        </button>
+      </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Portal estático local-first · Compatible con <code>file://</code> y servidores web</span>
+        <span id="last-updated"></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Bloque de datos inyectado automáticamente por actualizar_apuntes.py -->
+  <script id="datos-apuntes-script">
+    // INICIO_DATOS
+    window.DATOS_APUNTES = {
+      "generado": "2026-11-27T17:59:34",
+      "cursos": [
+        {
+          "id": "1_Primero",
+          "orden": 1,
+          "nombre": "1º Curso",
+          "carpeta": "1_Primero",
+          "asignaturas": []
+        },
+        {
+          "id": "2_Segundo",
+          "orden": 2,
+          "nombre": "2º Curso",
+          "carpeta": "2_Segundo",
+          "asignaturas": [
+            {
+              "id": "2_Segundo/Bases_de_datos",
+              "nombre": "Bases de datos",
+              "carpeta": "Bases_de_datos",
+              "cursoId": "2_Segundo",
+              "cursoNombre": "2º Curso",
+              "examenes": [
+                {
+                  "nombre": "guia-estudio-primer-examen",
+                  "ruta": "2_Segundo/Bases_de_datos/guia-estudio-primer-examen/index.html",
+                  "tipo": "carpeta",
+                  "etiqueta": "Guía interactiva"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+    // FIN_DATOS
+  </script>
+
+  <script src="app.js"></script>
+</body>
+</html>

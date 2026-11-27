@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bases de Datos (BBDD01 · UAH) — Manual Técnico de Referencia y Práctica</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-overlay" class="sidebar-overlay" hidden></div>
+
+    <!-- Índice lateral estilo PDF -->
+    <aside id="sidebar" class="sidebar" aria-label="Índice del documento">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-title">BBDD01 · UAH</div>
+          <div class="brand-sub">Manual de referencia y práctica</div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Cerrar índice">×</button>
+      </div>
+
+      <nav class="toc-nav" id="toc-nav">
+        <!-- Generado dinámicamente como índice jerárquico tipo PDF por app.js -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle-btn" class="btn btn-ghost btn-sm btn-block" type="button">Modo oscuro</button>
+      </div>
+    </aside>
+
+    <!-- Área de lectura principal -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Abrir índice">≡</button>
+          <span class="topbar-breadcrumb" id="topbar-breadcrumb">Notación Oficial (UAH)</span>
+        </div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <input id="global-search" type="search" placeholder="Buscar en el manual (Ctrl+K)..." autocomplete="off">
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-container" id="app-content">
+        <section id="view-notacion" class="view-section" hidden></section>
+        <section id="view-teoria" class="view-section" hidden></section>
+        <section id="view-ejercicios" class="view-section" hidden></section>
+        <section id="view-sql" class="view-section" hidden></section>
+        <section id="view-practica" class="view-section" hidden></section>
+        <section id="view-test" class="view-section" hidden></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Diagrama Pantalla Completa -->
+  <div id="diagram-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-xl" role="dialog" aria-modal="true" aria-labelledby="diagram-modal-title">
+      <div class="modal-header">
+        <h2 id="diagram-modal-title">Diagrama</h2>
+        <div class="modal-actions">
+          <button class="btn btn-secondary btn-sm" id="modal-zoom-fit" type="button">Ajustar</button>
+          <button class="btn btn-secondary btn-sm" id="modal-zoom-out" type="button">−</button>
+          <span class="zoom-readout" id="modal-zoom-readout">Ajuste</span>
+          <button class="btn btn-secondary btn-sm" id="modal-zoom-in" type="button">+</button>
+          <button class="btn btn-primary btn-sm" id="modal-download-svg" type="button">Descargar SVG</button>
+          <button class="icon-btn" id="close-diagram-btn" type="button" aria-label="Cerrar">×</button>
+        </div>
+      </div>
+      <div class="modal-body modal-diagram-canvas" id="diagram-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Scripts en orden sin ES modules para compatibilidad file:// y HTTP -->
+  <script defer src="js/er-renderer.js"></script>
+  <script defer src="js/data-teoria.js"></script>
+  <script defer src="js/data-ejercicios.js"></script>
+  <script defer src="js/data-ejercicios-practica.js"></script>
+  <script defer src="js/data-sql-ar.js"></script>
+  <script defer src="js/data-test.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
