@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Información Adicional — Apuntes GII UAH</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-green: #16a34a;
+      --code-bg: #f1f5f9;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --accent-green: #22c55e;
+      --code-bg: #0b1120;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-sheets {
+      background-color: var(--accent-green);
+      color: #ffffff;
+      border-color: var(--accent-green);
+    }
+
+    .btn-sheets:hover {
+      opacity: 0.9;
+      color: #ffffff;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    ol.steps {
+      margin-left: 1.25rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    ol.steps li {
+      margin-bottom: 0.5rem;
+    }
+
+    .prompt-box {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    footer {
+      max-width: 900px;
+      margin: 2rem auto 3rem;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <div class="nav-title">Información del Proyecto</div>
+      <div class="nav-actions">
+        <a href="index.html" class="btn">← Volver a Apuntes</a>
+        <button id="theme-toggle" class="btn" aria-label="Cambiar tema">Tema</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. SOBRE EL PROYECTO -->
+    <section class="card">
+      <span class="badge">Grado en Ingeniería Informática — UAH</span>
+      <h1>Sobre este repositorio de estudio</h1>
+      <p>
+        Este portal centraliza guías interactivas, resúmenes visuales y simuladores preparados por asignatura y parcial para el Grado en Ingeniería Informática de la Universidad de Alcalá. El objetivo es sustituir los PDF estáticos por páginas web rápidas, navegables y pensadas para repasar antes de cada examen.
+      </p>
+    </section>
+
+    <!-- 2. CÓMO CREAR APUNTES CON GOOGLE ANTIGRAVITY -->
+    <section class="card">
+      <h2>Cómo generar tus propios apuntes con Google Antigravity</h2>
+      <p>
+        Todas las guías de esta web están generadas asistidas por IA mediante agentes de desarrollo. Si quieres crear apuntes con este mismo formato para tus asignaturas:
+      </p>
+      <ol class="steps">
+        <li><strong>Activa Google AI Pro para estudiantes:</strong> Si tienes correo universitario (<code>@edu.uah.es</code>), puedes solicitar el plan de estudiantes de Google para acceder gratuitamente a los modelos avanzados y herramientas de desarrollo.</li>
+        <li><strong>Abre Google Antigravity:</strong> Crea un proyecto nuevo o abre la carpeta de tu asignatura en el entorno de Antigravity.</li>
+        <li><strong>Usa la plantilla <code>prompt.md</code>:</strong> Descarga el archivo de instrucciones de abajo, pásaselo al agente junto con tus diapositivas, código o PDF de clase, y pídele que genere la web del tema.</li>
+      </ol>
+
+      
+
+      <div class="toolbar">
+        <a href="prompt.md" download="prompt.md" class="btn" id="btn-descargar-prompt">Descargar prompt.md</a>
+      </div>
+    </section>
+
+    <!-- 3. HERRAMIENTAS: CALCULADORA DE NOTAS Y GITHUB -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>Calculadora de Notas (Sheets)</h2>
+        <p>
+          Hoja de cálculo configurada con las ponderaciones de evaluación continua, prácticas y exámenes finales para llevar el seguimiento de tus créditos y nota media.
+        </p>
+        <!-- SUSTITUYE EL ENLACE HREF POR TU ENLACE DE GOOGLE SHEETS -->
+        <a href="https://docs.google.com/spreadsheets/d/1I5KbP0OqaPwvMunN5xc4jMbbF7ULDEYojtRNX5U_KO4/copy" target="_blank" rel="noopener noreferrer" class="btn btn-sheets">
+          Abrir / Hacer copia en Google Sheets
+        </a>
+      </div>
+
+      <div class="card">
+        <h2>Código Fuente en GitHub</h2>
+        <p>
+          Consulta la estructura del portal, reporta erratas en algún tema o haz un fork para montar tu propio servidor de apuntes con el script de indexado automático.
+        </p>
+        <!-- SUSTITUYE EL ENLACE HREF POR TU REPOSITORIO DE GITHUB -->
+        <a href="https://github.com/of365uah-alt/unetes" target="_blank" rel="noopener noreferrer" class="btn">
+          Ver repositorio en GitHub ↗
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Proyecto diseñado, desarrollado y mantenido por <strong>David Gutiérrez</strong> · Ingeniería Informática (UAH)
+  </footer>
+
+  <script>
+    // Gestión de tema claro/oscuro sincronizado con localStorage
+    const themeToggle = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    themeToggle.textContent = savedTheme === 'dark' ? 'Modo Claro' : 'Modo Oscuro';
+
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      themeToggle.textContent = next === 'dark' ? 'Modo Claro' : 'Modo Oscuro';
+    });
+
+    // Copiar prompt al portapapeles
+    function copiarPrompt() {
+      const texto = document.getElementById('prompt-content').innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        const btn = event.target;
+        const original = btn.innerText;
+        btn.innerText = '¡Copiado!';
+        setTimeout(() => btn.innerText = original, 2000);
+      });
+    }
+
+    // Fallback: si no existe el archivo físico prompt.md en el servidor, lo genera al vuelo
+    document.getElementById('btn-descargar-prompt').addEventListener('click', function(e) {
+      // Si prefieres que siempre se genere dinámicamente desde el texto de la página sin depender de un archivo físico, descomenta las siguientes líneas:
+      /*
+      e.preventDefault();
+      const texto = document.getElementById('prompt-content').innerText;
+      const blob = new Blob([texto], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prompt.md';
+      a.click();
+      URL.revokeObjectURL(url);
+      */
+    });
+  </script>
+</body>
+</html>
