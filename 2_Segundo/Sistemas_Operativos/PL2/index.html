@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSOO · Práctica 2 (Minishell) y Prueba PL2 — Manual Técnico de Estudio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Overlay móvil -->
+  <div id="sidebar-overlay" class="sidebar-overlay" hidden></div>
+
+  <!-- Sidebar izquierdo fijo -->
+  <aside id="sidebar" class="sidebar" aria-label="Índice del manual">
+    <div class="sidebar-header">
+      <div class="brand-wrap">
+        <div class="brand-code">SSOO · PL2</div>
+        <div class="brand-sub">Manual de referencia y práctica</div>
+      </div>
+      <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Cerrar índice">×</button>
+    </div>
+
+    <nav class="toc-nav" aria-label="Navegación de contenidos">
+      <div class="toc-group">
+        <div class="toc-group-label">Documento de referencia</div>
+
+        <button class="toc-link active" data-view="referencia" type="button">
+          <span class="toc-num">0.</span>
+          <span>Hoja de Referencia PL2</span>
+        </button>
+
+        <button class="toc-link" data-view="teoria" type="button">
+          <span class="toc-num">1.</span>
+          <span>Teoría por Unidades</span>
+        </button>
+        <ul id="toc-sub-teoria" class="toc-sublist" hidden></ul>
+
+        <button class="toc-link" data-view="ejercicios" type="button">
+          <span class="toc-num">2.</span>
+          <span>Ejercicios de Clase</span>
+        </button>
+        <ul id="toc-sub-ejercicios" class="toc-sublist" hidden></ul>
+
+        <button class="toc-link" data-view="catalogo" type="button">
+          <span class="toc-num">3.</span>
+          <span>Catálogo Técnico POSIX y C</span>
+        </button>
+        <ul id="toc-sub-catalogo" class="toc-sublist" hidden></ul>
+      </div>
+
+      <hr class="toc-divider" />
+
+      <div class="toc-group">
+        <div class="toc-group-label">Práctica</div>
+
+        <button class="toc-link" data-view="practica" type="button">
+          <span class="toc-num">4.</span>
+          <span>Supuestos Estilo PL2</span>
+        </button>
+        <ul id="toc-sub-practica" class="toc-sublist" hidden></ul>
+
+        <button class="toc-link" data-view="test" type="button">
+          <span class="toc-num">5.</span>
+          <span>Test Teórico Interactivo</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="exam-badge" title="Formato oficial Prueba PL2">
+        <strong>Prueba PL2:</strong> 8 test (-20% fallo) + 1 corta · 30 min
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema claro u oscuro">
+        <span id="theme-icon" aria-hidden="true">☾</span>
+        <span id="theme-label">Modo oscuro</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Contenido principal -->
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="sidebar-open" class="icon-btn mobile-only" type="button" aria-label="Abrir índice">≡</button>
+        <div id="topbar-breadcrumb" class="breadcrumb">0. Hoja de Referencia PL2</div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap" role="search">
+          <label for="global-search" class="sr-only">Buscar en el manual</label>
+          <input
+            id="global-search"
+            class="search-input"
+            type="search"
+            placeholder="Buscar POSIX, fases, errores..."
+            autocomplete="off"
+            aria-label="Buscar en todo el manual (Ctrl+K)"
+          />
+          <kbd class="search-kbd" aria-hidden="true">Ctrl+K</kbd>
+          <div id="search-results" class="search-results" role="listbox" hidden></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="content" class="content-container" tabindex="-1">
+      <!-- Vista 0: Hoja de Referencia / Notación Oficial -->
+      <section id="view-referencia" class="view active" aria-labelledby="title-referencia">
+        <header class="doc-header">
+          <div>
+            <p class="doc-kicker">Sistemas Operativos · UAH · Práctica 2 (Minishell) · Prueba PL2</p>
+            <h1 id="title-referencia">0. Hoja de Referencia y Notación Oficial PL2</h1>
+            <p class="doc-subtitle">
+              Chuleta maestra de servicios POSIX, ciclo de ejecución de la minishell, arquitectura modular, GCC/Make/GDB y reglas críticas de evaluación.
+            </p>
+          </div>
+          <div class="doc-actions">
+            <button id="btn-print-doc" class="btn btn-secondary" type="button">Imprimir / PDF</button>
+          </div>
+        </header>
+
+        <div id="referencia-diagram-mount"></div>
+
+        <div class="grid-2 mt-lg">
+          <article class="section-card">
+            <h2>Reglas de oro y flujo de resolución PL2</h2>
+            <ol class="ref-ol">
+              <li>
+                <strong>Distinguir orden interna vs externa:</strong>
+                <code>exit</code> se trata directamente en <code>main()</code>; <code>cd</code>, <code>pwd</code>, <code>declare</code> y <code>umask</code> son internas (<code>es_ord_interna()</code> / <code>ejecutar_ord_interna()</code>, sin <code>fork()</code>). El resto son externas y pasan a <code>ejecutar_linea_ordenes()</code>.
+              </li>
+              <li>
+                <strong>Patrón obligatorio para órdenes externas:</strong>
+                Llamar a <code>parser_orden()</code> &rarr; <code>fork()</code> &rarr; en el hijo (<code>pid == 0</code>) aplicar redirecciones/tuberías con <code>dup2()</code>, cerrar descriptores sobrantes y llamar a <code>execvp(args[0], args)</code>; tras fallo usar <code>perror()</code> y <code>_exit(EXIT_FAILURE)</code>.
+              </li>
+              <li>
+                <strong>Primer plano vs segundo plano (<code>&amp;</code>):</strong>
+                <code>parser_orden()</code> elimina <code>&amp;</code> de <code>args[]</code> y pone <code>*background = 1</code>. Si <code>background == 0</code>, el padre espera con <code>waitpid(pid, &amp;status, 0)</code>; si <code>background == 1</code>, el padre no bloquea y el manejador de <code>SIGCHLD</code> (instalado con <code>sigaction()</code>) recoge hijos con <code>waitpid(-1, &amp;status, WNOHANG)</code>.
+              </li>
+              <li>
+                <strong>Regla crítica de cierre en tuberías (<code>pipe()</code>):</strong>
+                Tras <code>fork()</code>, ambos hijos y el padre heredan <code>fd[0]</code> (lectura) y <code>fd[1]</code> (escritura). Todo proceso debe cerrar los extremos que no utilice; el padre cierra ambos extremos tras crear los hijos para que el lector reciba <code>EOF</code> (<code>read() == 0</code>) y el escritor reciba <code>SIGPIPE</code>/<code>EPIPE</code> si no hay lectores.
+              </li>
+              <li>
+                <strong>Redirecciones antes de <code>execvp()</code>:</strong>
+                <code>redirec_entrada()</code> abre el fichero en <code>args[indentrada+1]</code> y elimina <code>&lt;</code> y el nombre de fichero de <code>args[]</code>; <code>redirec_salida()</code> hace lo análogo con <code>&gt;</code>. Si no se eliminan, <code>execvp()</code> los pasaría como argumentos erróneos al programa.
+              </li>
+              <li>
+                <strong>Memoria dinámica y compilación modular:</strong>
+                Liberar siempre <code>args</code> con <code>free_argumentos(args)</code> y en Fase 7 las órdenes/pipes con <code>free_ordenes_pipes(ordenes, fds, nordenes)</code>. Compilar objetos con <code>gcc -c</code>, empaquetar <code>ar -rs libshell.a parser.o internas.o</code> y enlazar con <code>-L. -lshell</code>.
+              </li>
+            </ol>
+          </article>
+
+          <article class="section-card">
+            <h2>Errores frecuentes de examen y trampas PL2</h2>
+            <div class="callout callout-danger">
+              <strong>Trampa 1 · No cerrar extremos de escritura en padre o lector:</strong>
+              Si el proceso padre (o cualquier proceso) mantiene abierto <code>pipefd[1]</code>, el proceso lector (ej. <code>wc -l</code>) <strong>nunca recibe EOF</strong> tras terminar el escritor y queda bloqueado indefinidamente en <code>read()</code>.
+            </div>
+            <div class="callout callout-danger">
+              <strong>Trampa 2 · Usar <code>signal()</code> o dejar procesos zombie:</strong>
+              En la práctica es obligatorio instalar el manejador de <code>SIGCHLD</code> exclusivamente con <code>sigaction()</code> (inicializando <code>sa_mask</code> con <code>sigemptyset()</code>) y recoger hijos en segundo plano con <code>waitpid(..., WNOHANG)</code>.
+            </div>
+            <div class="callout callout-warn">
+              <strong>Trampa 3 · Confundir <code>dup()</code> vs <code>dup2()</code> y el orden de índices en <code>pipe()</code>:</strong>
+              <code>filedes[0]</code> es <strong>lectura</strong> y <code>filedes[1]</code> es <strong>escritura</strong>. <code>dup2(fd, new_fd)</code> cierra <code>new_fd</code> automáticamente si estaba abierto (si <code>fd == new_fd</code> no hace nada). En <code>dup()</code> hay que cerrar antes el destino y aun así devuelve el descriptor libre de menor número.
+            </div>
+            <div class="callout">
+              <strong>Trampa 4 · Makefile sin dependencias o con regla única + bug <code>argv[argc]</code>:</strong>
+              Un <code>Makefile</code> que compila directamente los <code>.c</code> en la regla final sin pasar por los <code>.o</code> ni incluir los <code>.h</code> como dependencias es incorrecto (<code>conceptos(5) · Diap. 16</code>). En GDB (<code>ejemplo_gdb.c</code>), el bucle <code>i &lt;= argc</code> intenta leer <code>argv[argc]</code> (que vale <code>NULL</code>) en <code>strlen()</code>.
+            </div>
+          </article>
+        </div>
+
+        <article class="section-card mt-lg">
+          <h2>Resumen oficial de las 7 Fases y formato de la Prueba PL2</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fase</th>
+                  <th>Funcionalidad</th>
+                  <th>Archivos clave</th>
+                  <th>Servicios / Mecanismos POSIX</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Fase 1</strong></td>
+                  <td>Ciclo de ejecución e internas (<code>exit</code>, <code>cd</code>, <code>pwd</code>, <code>declare</code>, <code>umask</code>)</td>
+                  <td><code>minishell.c</code>, <code>entrada_minishell.c</code>, <code>internas.c</code></td>
+                  <td>Bucle <code>while(1)</code>, <code>imprimir_prompt()</code>, <code>leer_linea_ordenes()</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Fase 2</strong></td>
+                  <td>Órdenes externas simples en primer plano</td>
+                  <td><code>ejecutar.c</code>, <code>ejecutar.h</code> (creado por alumno), <code>parser.c</code>, <code>libmemoria.c</code></td>
+                  <td><code>parser_orden()</code>, <code>fork()</code>, <code>execvp()</code>, <code>wait()</code>/<code>waitpid()</code>, <code>free_argumentos()</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Fase 3</strong></td>
+                  <td>Órdenes externas en segundo plano (<code>&amp;</code>) sin zombies</td>
+                  <td><code>minishell.c</code>, <code>ejecutar.c</code></td>
+                  <td><code>*pbackgr</code>, manejador <code>SIGCHLD</code> con <code>sigaction()</code> + <code>waitpid(..., WNOHANG)</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Fase 4</strong></td>
+                  <td>Automatización con <code>Makefile</code> y biblioteca estática</td>
+                  <td><code>Makefile</code>, <code>libshell.a</code></td>
+                  <td><code>gcc -c</code>, <code>ar -rs libshell.a parser.o internas.o</code>, <code>-L. -lshell</code>, <code>.PHONY: clean</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Fase 5</strong></td>
+                  <td>Secuencias de órdenes separadas por <code>;</code></td>
+                  <td><code>ejecutar.c</code> (opcional <code>minishell.c</code> para internas)</td>
+                  <td><code>strsep()</code> o <code>strtok()</code>, ejecución secuencial izquierda &rarr; derecha</td>
+                </tr>
+                <tr>
+                  <td><strong>Fase 6</strong></td>
+                  <td>Redirecciones de entrada (<code>&lt;</code>) y salida (<code>&gt;</code>)</td>
+                  <td><code>redirecciones.c</code>, <code>ejecutar.c</code>, <code>Makefile</code></td>
+                  <td><code>open()</code>, <code>dup2()</code>, <code>close()</code>, limpieza de operador y fichero en <code>args[]</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Fase 7</strong></td>
+                  <td>Tuberías múltiples (<code>orden_1 | ... | orden_n</code>)</td>
+                  <td><code>ejecutar.c</code>, <code>parser.c</code>, <code>libmemoria.c</code></td>
+                  <td><code>parser_pipes()</code>, <code>crear_pipes()</code>, <code>pipe()</code>, <code>dup2()</code>, <code>close()</code>, <code>free_ordenes_pipes()</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-ok mt-md">
+            <strong>Criterios reales de la Prueba PL2 (<code>información_prueba2.md</code>):</strong>
+            Duración aproximada <strong>30 minutos</strong> · <strong>9 preguntas</strong> en total (<strong>8 tipo test</strong> de 4 opciones con penalización <strong>-20% por respuesta incorrecta</strong> y 0 si se deja en blanco + <strong>1 pregunta de respuesta corta</strong>) · Valor: <strong>0,7 puntos</strong> (7% de la nota final de la asignatura).
+          </div>
+        </article>
+      </section>
+
+      <!-- Vista 1: Teoría por Unidades -->
+      <section id="view-teoria" class="view" aria-labelledby="title-teoria" hidden>
+        <header class="doc-header">
+          <div>
+            <p class="doc-kicker">Documento de referencia · Unidades U1–U6</p>
+            <h1 id="title-teoria">1. Teoría Completa: Herramientas Unix, POSIX y Minishell</h1>
+            <p class="doc-subtitle">
+              Desarrollo íntegro de todas las unidades extraídas de los PDFs oficiales de la práctica, con citación exacta de fuentes y simuladores interactivos.
+            </p>
+          </div>
+        </header>
+        <div id="teoria-container"></div>
+      </section>
+
+      <!-- Vista 2: Ejercicios de Clase Resueltos -->
+      <section id="view-ejercicios" class="view" aria-labelledby="title-ejercicios" hidden>
+        <header class="doc-header">
+          <div>
+            <p class="doc-kicker">Documento de referencia · Problemas y códigos de clase</p>
+            <h1 id="title-ejercicios">2. Ejercicios y Códigos de Clase Resueltos</h1>
+            <p class="doc-subtitle">
+              Todos los casos prácticos, depuraciones, Makefiles, esquemas de tuberías y fases guiadas presentes en <code>material/</code>, analizados paso a paso.
+            </p>
+          </div>
+        </header>
+        <div id="ejercicios-container"></div>
+      </section>
+
+      <!-- Vista 3: Catálogo Técnico -->
+      <section id="view-catalogo" class="view" aria-labelledby="title-catalogo" hidden>
+        <header class="doc-header">
+          <div>
+            <p class="doc-kicker">Documento de referencia · Patrones y servicios POSIX</p>
+            <h1 id="title-catalogo">3. Catálogo Técnico de Servicios POSIX, C, Make y GDB</h1>
+            <p class="doc-subtitle">
+              Consulta rápida comparativa entre prototipo/especificación y código correcto listo para examen, con modo de ocultación para autoevaluación.
+            </p>
+          </div>
+          <div class="doc-actions">
+            <button id="btn-toggle-catalogo-all" class="btn btn-secondary" type="button">Ocultar soluciones (practicar)</button>
+          </div>
+        </header>
+        <div id="catalogo-filters" class="filter-bar" role="tablist" aria-label="Categorías del catálogo"></div>
+        <div id="catalogo-container"></div>
+      </section>
+
+      <!-- Vista 4: Ejercicios Adicionales Estilo PL2 -->
+      <section id="view-practica" class="view" aria-labelledby="title-practica" hidden>
+        <header class="doc-header">
+          <div>
+            <p class="doc-kicker">Práctica · Entrenamiento para Prueba PL2</p>
+            <h1 id="title-practica">4. Supuestos Inéditos Estilo Examen PL2 (Incluye Respuesta Corta)</h1>
+            <p class="doc-subtitle">
+              9 supuestos originales fieles a las reglas y trampas de los apuntes oficiales (trazas de código, tuberías, redirecciones, señales, Makefile, GDB y preguntas cortas PL2).
+            </p>
+          </div>
+          <div class="doc-actions">
+            <button id="btn-toggle-practica-all" class="btn btn-primary" type="button">Mostrar todas las soluciones</button>
+          </div>
+        </header>
+        <div id="practica-container"></div>
+      </section>
+
+      <!-- Vista 5: Test Teórico Interactivo -->
+      <section id="view-test" class="view" aria-labelledby="title-test" hidden>
+        <header class="doc-header">
+          <div>
+            <p class="doc-kicker">Práctica · Autoevaluación tipo test</p>
+            <h1 id="title-test">5. Test Teórico Interactivo (Banco PL2)</h1>
+            <p class="doc-subtitle">
+              Banco de preguntas de 4 opciones basado literalmente en los PDFs de <code>material/</code>, con barajado Fisher-Yates, referencias exactas y cálculo simultáneo de nota estándar y nota neta PL2 (penalización -20% por fallo).
+            </p>
+          </div>
+        </header>
+        <div id="test-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Pantalla Completa para Diagramas SVG -->
+  <div id="diagram-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-diagram-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-toolbar">
+        <div id="modal-diagram-title" class="modal-title">Diagrama</div>
+        <div class="diagram-controls">
+          <button id="modal-zoom-fit" class="ctrl-btn" type="button">Ajustar</button>
+          <button id="modal-zoom-out" class="ctrl-btn" type="button" aria-label="Alejar">−</button>
+          <span id="modal-zoom-ind" class="zoom-ind">Ajuste</span>
+          <button id="modal-zoom-in" class="ctrl-btn" type="button" aria-label="Acercar">+</button>
+          <button id="modal-download-svg" class="ctrl-btn" type="button">Descargar SVG</button>
+          <button id="modal-close" class="ctrl-btn ctrl-close" type="button" aria-label="Cerrar modal">×</button>
+        </div>
+      </div>
+      <div id="modal-diagram-body" class="modal-body fit-mode"></div>
+    </div>
+  </div>
+
+  <script defer src="js/diagram-renderer.js"></script>
+  <script defer src="js/data-teoria.js"></script>
+  <script defer src="js/data-ejercicios.js"></script>
+  <script defer src="js/data-catalogo.js"></script>
+  <script defer src="js/data-ejercicios-practica.js"></script>
+  <script defer src="js/data-test.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
