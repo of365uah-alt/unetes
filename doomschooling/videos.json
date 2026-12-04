@@ -1,11 +1,11 @@
 {
-  "generado": "2026-12-04T23:33:41",
+  "generado": "2026-12-04T23:59:24",
   "asignaturas": [
     {
       "id": "Bases_de_datos",
       "nombre": "Bases de datos",
       "carpeta": "Bases_de_datos",
-      "totalVideos": 0
+      "totalVideos": 1
     },
     {
       "id": "Estructura_de_datos",
@@ -17,7 +17,7 @@
       "id": "Matemáticas_Avanzadas",
       "nombre": "Matemáticas Avanzadas",
       "carpeta": "Matemáticas_Avanzadas",
-      "totalVideos": 0
+      "totalVideos": 6
     },
     {
       "id": "Sistemas_Operativos",
@@ -26,5 +26,76 @@
       "totalVideos": 0
     }
   ],
-  "videos": []
+  "videos": [
+    {
+      "id": "Matemáticas_Avanzadas/01_norma_euclidea_bolas.mp4",
+      "titulo": "norma euclidea bolas",
+      "archivo": "01_norma_euclidea_bolas.mp4",
+      "asignaturaId": "Matemáticas_Avanzadas",
+      "asignaturaNombre": "Matemáticas Avanzadas",
+      "ruta": "videos/Matemáticas_Avanzadas/01_norma_euclidea_bolas.mp4",
+      "tamanoBytes": 18808266,
+      "modificado": "2026-12-04T23:57:50"
+    },
+    {
+      "id": "Matemáticas_Avanzadas/02_limites_radiales_trampa.mp4",
+      "titulo": "limites radiales trampa",
+      "archivo": "02_limites_radiales_trampa.mp4",
+      "asignaturaId": "Matemáticas_Avanzadas",
+      "asignaturaNombre": "Matemáticas Avanzadas",
+      "ruta": "videos/Matemáticas_Avanzadas/02_limites_radiales_trampa.mp4",
+      "tamanoBytes": 17579364,
+      "modificado": "2026-12-04T23:57:57"
+    },
+    {
+      "id": "Matemáticas_Avanzadas/03_parciales_no_implica_continua.mp4",
+      "titulo": "parciales no implica continua",
+      "archivo": "03_parciales_no_implica_continua.mp4",
+      "asignaturaId": "Matemáticas_Avanzadas",
+      "asignaturaNombre": "Matemáticas Avanzadas",
+      "ruta": "videos/Matemáticas_Avanzadas/03_parciales_no_implica_continua.mp4",
+      "tamanoBytes": 19597479,
+      "modificado": "2026-12-04T23:58:02"
+    },
+    {
+      "id": "Matemáticas_Avanzadas/04_plano_tangente_diferenciabilidad.mp4",
+      "titulo": "plano tangente diferenciabilidad",
+      "archivo": "04_plano_tangente_diferenciabilidad.mp4",
+      "asignaturaId": "Matemáticas_Avanzadas",
+      "asignaturaNombre": "Matemáticas Avanzadas",
+      "ruta": "videos/Matemáticas_Avanzadas/04_plano_tangente_diferenciabilidad.mp4",
+      "tamanoBytes": 20424259,
+      "modificado": "2026-12-04T23:58:08"
+    },
+    {
+      "id": "Matemáticas_Avanzadas/05_estudio_diferenciabilidad_origen.mp4",
+      "titulo": "estudio diferenciabilidad origen",
+      "archivo": "05_estudio_diferenciabilidad_origen.mp4",
+      "asignaturaId": "Matemáticas_Avanzadas",
+      "asignaturaNombre": "Matemáticas Avanzadas",
+      "ruta": "videos/Matemáticas_Avanzadas/05_estudio_diferenciabilidad_origen.mp4",
+      "tamanoBytes": 18881792,
+      "modificado": "2026-12-04T23:58:14"
+    },
+    {
+      "id": "Matemáticas_Avanzadas/06_gradiente_maxima_pendiente.mp4",
+      "titulo": "gradiente maxima pendiente",
+      "archivo": "06_gradiente_maxima_pendiente.mp4",
+      "asignaturaId": "Matemáticas_Avanzadas",
+      "asignaturaNombre": "Matemáticas Avanzadas",
+      "ruta": "videos/Matemáticas_Avanzadas/06_gradiente_maxima_pendiente.mp4",
+      "tamanoBytes": 17858130,
+      "modificado": "2026-12-04T23:58:19"
+    },
+    {
+      "id": "Bases_de_datos/01_create_user_vs_role.mp4",
+      "titulo": "create user vs role",
+      "archivo": "01_create_user_vs_role.mp4",
+      "asignaturaId": "Bases_de_datos",
+      "asignaturaNombre": "Bases de datos",
+      "ruta": "videos/Bases_de_datos/01_create_user_vs_role.mp4",
+      "tamanoBytes": 16767334,
+      "modificado": "2026-12-04T23:57:43"
+    }
+  ]
 }
