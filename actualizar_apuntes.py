@@ -26,6 +26,11 @@ import sys
 MARCADOR_INICIO = "// INICIO_DATOS"
 MARCADOR_FIN = "// FIN_DATOS"
 
+# Marcadores dentro de doomschooling/index.html para el catálogo de vídeos
+MARCADOR_VIDEOS_INICIO = "// INICIO_DATOS_VIDEOS"
+MARCADOR_VIDEOS_FIN = "// FIN_DATOS_VIDEOS"
+EXTENSIONES_VIDEO = {".mp4", ".m4v", ".webm", ".mov"}
+
 # Carpetas que deben ignorarse en cualquier nivel por ser de sistema o herramientas
 CARPETAS_SISTEMA = {
     "__pycache__",
@@ -48,6 +53,7 @@ CARPETAS_RAIZ_IGNORADAS = CARPETAS_SISTEMA | {
     "images",
     "fonts",
     "scratch",
+    "doomschooling",
 }
 
 # Nombres típicos tras el prefijo numérico de curso que se normalizan a "Nº Curso"
@@ -294,10 +300,102 @@ def escanear_estructura(raiz: Path) -> dict:
     }
 
 
-def inyectar_datos_en_html(ruta_index: Path, datos: dict) -> None:
+def escanear_doomschooling(raiz_doomschooling: Path) -> dict:
     """
-    Lee `index.html` y sustituye el contenido entre `MARCADOR_INICIO` y
-    `MARCADOR_FIN` con la asignación `window.DATOS_APUNTES = <json>;`.
+    Escanea la carpeta de vídeos de Doomschooling:
+        doomschooling/videos/<Asignatura>/*.mp4
+
+    Devuelve un catálogo con las asignaturas detectadas y la lista completa de vídeos.
+    """
+    ruta_videos = raiz_doomschooling / "videos"
+    asignaturas: list[dict] = []
+    videos: list[dict] = []
+
+    if ruta_videos.is_dir():
+        carpetas_asignatura = listar_subdirectorios(ruta_videos)
+        for carpeta_asig in carpetas_asignatura:
+            orden_asig, _ = extraer_prefijo_orden(carpeta_asig.name)
+            nombre_asig = formatear_nombre(carpeta_asig.name)
+            videos_asig: list[dict] = []
+
+            try:
+                entradas = list(carpeta_asig.iterdir())
+            except OSError:
+                entradas = []
+
+            for entrada in entradas:
+                if not entrada.is_file() or es_oculto_o_sistema(entrada.name):
+                    continue
+                if entrada.suffix.casefold() not in EXTENSIONES_VIDEO:
+                    continue
+
+                orden_vid, _ = extraer_prefijo_orden(entrada.stem)
+                titulo = formatear_nombre(entrada.name, quitar_extension=True)
+                ruta_rel = entrada.relative_to(raiz_doomschooling).as_posix()
+                try:
+                    stat = entrada.stat()
+                    tamano = stat.st_size
+                    modificado = datetime.fromtimestamp(stat.st_mtime).strftime(
+                        "%Y-%m-%dT%H:%M:%S"
+                    )
+                except OSError:
+                    tamano = 0
+                    modificado = ""
+
+                videos_asig.append(
+                    {
+                        "_orden": orden_vid,
+                        "id": f"{carpeta_asig.name}/{entrada.name}",
+                        "titulo": titulo,
+                        "archivo": entrada.name,
+                        "asignaturaId": carpeta_asig.name,
+                        "asignaturaNombre": nombre_asig,
+                        "ruta": ruta_rel,
+                        "tamanoBytes": tamano,
+                        "modificado": modificado,
+                    }
+                )
+
+            videos_asig.sort(
+                key=lambda item: (item["_orden"], clave_orden_natural(item["titulo"]))
+            )
+            for item in videos_asig:
+                item.pop("_orden", None)
+
+            asignaturas.append(
+                {
+                    "_orden": orden_asig,
+                    "id": carpeta_asig.name,
+                    "nombre": nombre_asig,
+                    "carpeta": carpeta_asig.name,
+                    "totalVideos": len(videos_asig),
+                }
+            )
+            videos.extend(videos_asig)
+
+    asignaturas.sort(
+        key=lambda item: (item["_orden"], clave_orden_natural(item["nombre"]))
+    )
+    for item in asignaturas:
+        item.pop("_orden", None)
+
+    return {
+        "generado": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+        "asignaturas": asignaturas,
+        "videos": videos,
+    }
+
+
+def inyectar_datos_en_html(
+    ruta_index: Path,
+    datos: dict,
+    marcador_inicio: str = MARCADOR_INICIO,
+    marcador_fin: str = MARCADOR_FIN,
+    variable_global: str = "window.DATOS_APUNTES",
+) -> None:
+    """
+    Lee un HTML y sustituye el contenido entre `marcador_inicio` y
+    `marcador_fin` con la asignación `<variable_global> = <json>;`.
     """
     if not ruta_index.is_file():
         raise FileNotFoundError(
@@ -306,16 +404,16 @@ def inyectar_datos_en_html(ruta_index: Path, datos: dict) -> None:
 
     contenido = ruta_index.read_text(encoding="utf-8")
 
-    pos_inicio = contenido.find(MARCADOR_INICIO)
-    pos_fin = contenido.find(MARCADOR_FIN)
+    pos_inicio = contenido.find(marcador_inicio)
+    pos_fin = contenido.find(marcador_fin)
 
     if pos_inicio == -1 or pos_fin == -1 or pos_fin <= pos_inicio:
         raise ValueError(
-            f"No se encontraron los marcadores '{MARCADOR_INICIO}' y "
-            f"'{MARCADOR_FIN}' válidos dentro de {ruta_index.name}."
+            f"No se encontraron los marcadores '{marcador_inicio}' y "
+            f"'{marcador_fin}' válidos dentro de {ruta_index.name}."
         )
 
-    # Determinar indentación de la línea que contiene MARCADOR_INICIO
+    # Determinar indentación de la línea que contiene marcador_inicio
     inicio_linea = contenido.rfind("\n", 0, pos_inicio)
     indentacion = ""
     if inicio_linea != -1:
@@ -332,8 +430,8 @@ def inyectar_datos_en_html(ruta_index: Path, datos: dict) -> None:
     )
 
     bloque_nuevo = (
-        f"{MARCADOR_INICIO}\n"
-        f"{indentacion}window.DATOS_APUNTES = {json_indentado};\n"
+        f"{marcador_inicio}\n"
+        f"{indentacion}{variable_global} = {json_indentado};\n"
         f"{indentacion}"
     )
 
@@ -376,6 +474,29 @@ def main() -> int:
         )
         print(f"Exportado JSON adicional en: {ruta_json.name}")
 
+    # Actualizar también Doomschooling si existe la carpeta
+    raiz_doomschooling = raiz_proyecto / "doomschooling"
+    datos_videos = None
+    if raiz_doomschooling.is_dir():
+        datos_videos = escanear_doomschooling(raiz_doomschooling)
+        ruta_videos_json = raiz_doomschooling / "videos.json"
+        ruta_videos_json.write_text(
+            json.dumps(datos_videos, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        ruta_index_doom = raiz_doomschooling / "index.html"
+        if ruta_index_doom.is_file():
+            try:
+                inyectar_datos_en_html(
+                    ruta_index_doom,
+                    datos_videos,
+                    marcador_inicio=MARCADOR_VIDEOS_INICIO,
+                    marcador_fin=MARCADOR_VIDEOS_FIN,
+                    variable_global="window.DATOS_DOOMSCHOOLING",
+                )
+            except ValueError as exc:
+                print(f"[AVISO] Doomschooling: {exc}", file=sys.stderr)
+
     total_cursos = len(datos["cursos"])
     total_asignaturas = sum(len(c["asignaturas"]) for c in datos["cursos"])
     total_examenes = sum(
@@ -388,6 +509,11 @@ def main() -> int:
     print(f"  Cursos detectados : {total_cursos}")
     print(f"  Asignaturas       : {total_asignaturas}")
     print(f"  Apuntes / Examenes: {total_examenes}")
+    if datos_videos is not None:
+        print(
+            f"  Doomschooling     : {len(datos_videos['asignaturas'])} asignaturas · "
+            f"{len(datos_videos['videos'])} videos"
+        )
 
     if total_cursos == 0:
         print(

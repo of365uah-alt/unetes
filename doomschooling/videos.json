@@ -1,0 +1,30 @@
+{
+  "generado": "2026-12-04T23:33:41",
+  "asignaturas": [
+    {
+      "id": "Bases_de_datos",
+      "nombre": "Bases de datos",
+      "carpeta": "Bases_de_datos",
+      "totalVideos": 0
+    },
+    {
+      "id": "Estructura_de_datos",
+      "nombre": "Estructura de datos",
+      "carpeta": "Estructura_de_datos",
+      "totalVideos": 0
+    },
+    {
+      "id": "Matemáticas_Avanzadas",
+      "nombre": "Matemáticas Avanzadas",
+      "carpeta": "Matemáticas_Avanzadas",
+      "totalVideos": 0
+    },
+    {
+      "id": "Sistemas_Operativos",
+      "nombre": "Sistemas Operativos",
+      "carpeta": "Sistemas_Operativos",
+      "totalVideos": 0
+    }
+  ],
+  "videos": []
+}

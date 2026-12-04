@@ -60,3 +60,11 @@ python actualizar_apuntes.py --json
 ```
 
 3. **Abre o recarga `index.html`** en tu navegador. Los datos se inyectan directamente entre `// INICIO_DATOS` y `// FIN_DATOS` dentro de `index.html`, sin necesidad de servidor HTTP ni problemas de CORS.
+
+## Doomschooling (Reels de estudio)
+
+En la carpeta `doomschooling/` tienes la aplicación estática (solo lectura) de vídeos verticales tipo Reels (`.mp4` de ~1 minuto), accesible desde el banner fijo superior del `index.html` principal.
+
+- **Cómo añadir nuevos vídeos:**
+  1. Coloca tus archivos `.mp4` verticales dentro de `doomschooling/videos/<Asignatura>/` (puedes crear nuevas carpetas para añadir asignaturas).
+  2. Ejecuta `python3 actualizar_apuntes.py`. Esto actualiza automáticamente tanto el portal principal como `doomschooling/videos.json` y `doomschooling/index.html`.

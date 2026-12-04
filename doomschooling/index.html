@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090f" />
+  <meta
+    name="description"
+    content="Doomschooling — Vídeos verticales cortos tipo Reels para repasar todas las asignaturas de Ingeniería Informática (UAH) en modo aleatorio o por asignatura."
+  />
+  <title>Doomschooling — Reels de Estudio · UAH</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Resplandor ambiental dinámico según la asignatura del vídeo actual -->
+  <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ====================================================================
+         BARRA LATERAL (ESCRITORIO)
+         ==================================================================== -->
+    <aside class="sidebar" aria-label="Navegación y asignaturas">
+      <div class="sidebar-top">
+        <a href="../index.html" class="back-portal-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Portal de Apuntes</span>
+        </a>
+
+        <div class="brand-lockup">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="3.5" />
+              <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-name">Doomschooling</h1>
+            <p class="brand-tagline">Reels de estudio · 1 min</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modos principales -->
+      <nav class="sidebar-section" aria-label="Modos de reproducción">
+        <span class="sidebar-label">Explorar</span>
+        <div class="mode-list" id="desktop-mode-list">
+          <button type="button" class="nav-item is-active" data-mode="random">
+            <span class="nav-item-left">
+              <span class="nav-icon nav-icon-random" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8" />
+                  <line x1="4" y1="20" x2="21" y2="3" />
+                  <polyline points="21 16 21 21 16 21" />
+                  <line x1="15" y1="15" x2="21" y2="21" />
+                  <line x1="4" y1="4" x2="9" y2="9" />
+                </svg>
+              </span>
+              <span>Aleatorio (Todo)</span>
+            </span>
+            <span class="nav-badge" id="count-all">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-mode="unwatched">
+            <span class="nav-item-left">
+              <span class="nav-icon nav-icon-unwatched" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </span>
+              <span>Pendientes</span>
+            </span>
+            <span class="nav-badge" id="count-unwatched">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-mode="saved">
+            <span class="nav-item-left">
+              <span class="nav-icon nav-icon-saved" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                </svg>
+              </span>
+              <span>Guardados</span>
+            </span>
+            <span class="nav-badge" id="count-saved">0</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Lista de asignaturas -->
+      <div class="sidebar-section sidebar-subjects-section">
+        <div class="sidebar-section-header">
+          <span class="sidebar-label">Asignaturas</span>
+          <span class="sidebar-subcount" id="subjects-count-label">0</span>
+        </div>
+        <div class="subject-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            id="subject-search-input"
+            class="subject-search-input"
+            placeholder="Filtrar asignatura..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="subjects-nav-list" id="desktop-subjects-list" role="list">
+          <!-- Renderizado dinámico por app.js -->
+        </div>
+      </div>
+
+      <!-- Pie de barra lateral: progreso y atajos -->
+      <div class="sidebar-footer">
+        <div class="study-progress-card">
+          <div class="study-progress-row">
+            <span class="study-progress-label">Progreso de repaso</span>
+            <span class="study-progress-value" id="study-progress-value">0 / 0</span>
+          </div>
+          <div class="study-progress-track">
+            <div class="study-progress-fill" id="study-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="shortcuts-hint" aria-hidden="true">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Reel</span>
+          <span><kbd>Espacio</kbd> Pausa</span>
+          <span><kbd>M</kbd> Sonido</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         ESCENARIO PRINCIPAL DE REELS
+         ==================================================================== -->
+    <main class="stage">
+      <!-- Cabecera superior móvil (compacta, translúcida) -->
+      <header class="mobile-header">
+        <div class="mobile-header-top">
+          <a href="../index.html" class="icon-circle-btn" aria-label="Volver al portal de apuntes" title="Volver al portal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </a>
+
+          <button type="button" class="mobile-subject-trigger" id="mobile-sheet-trigger" aria-haspopup="dialog">
+            <span class="mobile-trigger-dot" id="mobile-trigger-dot"></span>
+            <span class="mobile-trigger-text" id="mobile-trigger-text">Aleatorio</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          <div class="mobile-header-actions">
+            <button type="button" class="icon-circle-btn" id="mobile-shuffle-btn" aria-label="Mezclar vídeos" title="Mezclar de nuevo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8" />
+                <line x1="4" y1="20" x2="21" y2="3" />
+                <polyline points="21 16 21 21 16 21" />
+                <line x1="15" y1="15" x2="21" y2="21" />
+                <line x1="4" y1="4" x2="9" y2="9" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tira rápida de asignaturas en móvil (1 toque) -->
+        <div class="mobile-chips-strip" id="mobile-chips-strip" role="tablist" aria-label="Selector rápido de asignaturas">
+          <!-- Renderizado dinámico -->
+        </div>
+      </header>
+
+      <!-- Barra superior flotante en escritorio -->
+      <div class="desktop-stage-bar">
+        <div class="stage-status-pill">
+          <span class="stage-status-dot" id="stage-status-dot"></span>
+          <span id="stage-mode-title">Modo Aleatorio</span>
+          <span class="stage-status-sep" aria-hidden="true">·</span>
+          <span class="stage-counter" id="stage-counter">0 / 0</span>
+        </div>
+
+        <div class="stage-bar-actions">
+          <button type="button" class="stage-chip-btn" id="desktop-shuffle-btn" title="Mezclar cola (R)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8" />
+              <line x1="4" y1="20" x2="21" y2="3" />
+              <polyline points="21 16 21 21 16 21" />
+              <line x1="15" y1="15" x2="21" y2="21" />
+              <line x1="4" y1="4" x2="9" y2="9" />
+            </svg>
+            <span>Mezclar</span>
+          </button>
+
+          <button type="button" class="stage-chip-btn" id="desktop-autonext-btn" aria-pressed="false" title="Pasar al siguiente vídeo automáticamente al terminar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+            <span id="desktop-autonext-label">Bucle</span>
+          </button>
+
+          <button type="button" class="stage-chip-btn" id="desktop-queue-btn" title="Ver cola de vídeos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span>Cola</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed vertical con scroll-snap tipo Reels -->
+      <section
+        class="reels-feed"
+        id="reels-feed"
+        aria-label="Reproductor vertical de vídeos de estudio"
+        tabindex="0"
+      >
+        <!-- Slides renderizados dinámicamente por app.js -->
+      </section>
+
+      <!-- Estado vacío / Onboarding cuando no hay vídeos -->
+      <section class="empty-stage" id="empty-stage" hidden>
+        <div class="empty-reel-shell">
+          <div class="empty-reel-glow" aria-hidden="true"></div>
+          <div class="empty-reel-badge">DOOMSCHOOLING</div>
+          <div class="empty-reel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="3" />
+              <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <h2 id="empty-stage-title">Todavía no hay vídeos aquí</h2>
+          <p id="empty-stage-desc">
+            Añade tus vídeos verticales <code>.mp4</code> en <code>doomschooling/videos/&lt;Asignatura&gt;/</code> y ejecuta <code>python actualizar_apuntes.py</code>.
+          </p>
+          <div class="empty-stage-actions">
+            <button type="button" class="btn-primary" id="empty-action-reset" hidden>
+              Ver todos en modo aleatorio
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Botones flotantes Anterior / Siguiente (Escritorio) -->
+      <div class="desktop-nav-arrows" id="desktop-nav-arrows" aria-label="Navegar entre reels">
+        <button type="button" class="nav-arrow-btn" id="btn-prev-reel" aria-label="Vídeo anterior" title="Anterior (↑)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m18 15-6-6-6 6" />
+          </svg>
+        </button>
+        <button type="button" class="nav-arrow-btn" id="btn-next-reel" aria-label="Vídeo siguiente" title="Siguiente (↓)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       PANEL DESLIZANTE DE COLA / PLAYLIST
+       ====================================================================== -->
+  <div class="drawer-backdrop" id="queue-backdrop" hidden></div>
+  <aside class="queue-drawer" id="queue-drawer" aria-label="Cola de reproducción" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2>Cola actual</h2>
+        <p id="queue-subtitle">0 vídeos en reproducción</p>
+      </div>
+      <button type="button" class="icon-close-btn" id="close-queue-btn" aria-label="Cerrar cola">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="queue-list" id="queue-list"></div>
+  </aside>
+
+  <!-- ======================================================================
+       SELECTOR MÓVIL DE ASIGNATURAS (BOTTOM SHEET)
+       ====================================================================== -->
+  <div class="drawer-backdrop" id="sheet-backdrop" hidden></div>
+  <section class="mobile-sheet" id="mobile-subject-sheet" role="dialog" aria-modal="true" aria-label="Elegir asignatura" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h2>Elegir modo o asignatura</h2>
+      <button type="button" class="icon-close-btn" id="close-sheet-btn" aria-label="Cerrar selector">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="mobile-sheet-body"></div>
+  </section>
+
+  <!-- Notificación Toast sutil -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Bloque de datos inyectado automáticamente por actualizar_apuntes.py -->
+  <script id="datos-doomschooling-script">
+    // INICIO_DATOS_VIDEOS
+    window.DATOS_DOOMSCHOOLING = {
+      "generado": "2026-12-04T23:33:41",
+      "asignaturas": [
+        {
+          "id": "Bases_de_datos",
+          "nombre": "Bases de datos",
+          "carpeta": "Bases_de_datos",
+          "totalVideos": 0
+        },
+        {
+          "id": "Estructura_de_datos",
+          "nombre": "Estructura de datos",
+          "carpeta": "Estructura_de_datos",
+          "totalVideos": 0
+        },
+        {
+          "id": "Matemáticas_Avanzadas",
+          "nombre": "Matemáticas Avanzadas",
+          "carpeta": "Matemáticas_Avanzadas",
+          "totalVideos": 0
+        },
+        {
+          "id": "Sistemas_Operativos",
+          "nombre": "Sistemas Operativos",
+          "carpeta": "Sistemas_Operativos",
+          "totalVideos": 0
+        }
+      ],
+      "videos": []
+    };
+    // FIN_DATOS_VIDEOS
+  </script>
+
+  <script src="app.js"></script>
+</body>
+</html>
