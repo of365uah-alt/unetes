@@ -1,0 +1,13 @@
+# Vídeos de Doomschooling (se suben directamente al servidor, no a GitHub)
+doomschooling/videos/**/*.mp4
+doomschooling/videos/**/*.MP4
+doomschooling/videos/**/*.m4v
+doomschooling/videos/**/*.webm
+doomschooling/videos/**/*.mov
+doomschooling/videos/**/*.MOV
+
+# Archivos temporales de Python y del sistema
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
